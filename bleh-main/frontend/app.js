@@ -1,7 +1,7 @@
 /* ===== Smart AI Journal — Frontend App ===== */
 
 // ⚠️ Update this to your Railway backend URL after deploying
-const API_URL = "https://sjournal-production.up.railway.app/";
+const API_URL = "https://sjournal-production.up.railway.app";
 const TOKEN_KEY = 'saj_token';
 const EMOTIONS = {
   joy: { emoji: '😊', color: '#F7B731' },
@@ -121,7 +121,7 @@ function initAuth() {
 
     setLoading('auth', true);
     try {
-      const data = await apiFetch(`/${mode}`, { method: 'POST', body: JSON.stringify({ email, password }) });
+      const data = await apiFetch(`/api/${mode}`, { method: 'POST', body: JSON.stringify({ email, password }) });
       localStorage.setItem(TOKEN_KEY, data.token);
       document.getElementById('user-email').textContent = email;
       showView('dashboard');
@@ -175,7 +175,7 @@ async function saveEntry() {
     // Analyze with NLU
     let analysis = null;
     try {
-      analysis = await apiFetch('/nlu', { method: 'POST', body: JSON.stringify({ text }) });
+      analysis = await apiFetch('api/nlu', { method: 'POST', body: JSON.stringify({ text }) });
     } catch {
       showToast('Analysis unavailable. Entry saved without emotion data.', 'info');
     }
@@ -188,7 +188,10 @@ async function saveEntry() {
       dominantEmotion: analysis?.dominantEmotion || null,
       date: new Date().toISOString(),
     };
-    const result = await apiFetch('/entries', { method: 'POST', body: JSON.stringify(body) });
+    const result = await apiFetch('/api/entries', {
+  method: 'POST',
+  body: JSON.stringify(body)
+});
 
     entries.unshift(result.entry);
     renderEntries();
@@ -239,7 +242,7 @@ async function toggleRecording() {
       const blob = new Blob(audioChunks, { type: 'audio/webm' });
       showToast('Transcribing…', 'info');
       try {
-        const res = await fetch(`${API_URL}/stt`, {
+        const res = await fetch(`${API_URL}/api/stt`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${localStorage.getItem(TOKEN_KEY)}`, 'Content-Type': 'audio/webm' },
           body: blob,
@@ -265,7 +268,7 @@ async function loadEntries() {
   document.getElementById('empty-state').classList.add('hidden');
   document.getElementById('entries-list').innerHTML = '';
   try {
-    const data = await apiFetch('/entries');
+    const data = await apiFetch('/api/entries');
     entries = data.entries || [];
     renderEntries();
     renderCalendar();
@@ -348,7 +351,7 @@ async function playEntry(id) {
   btn.textContent = '⏳ Loading…';
   btn.classList.add('playing');
   try {
-    const res = await fetch(`${API_URL}/tts`, {
+    const res = await fetch(`${API_URL}/api/tts`, {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${localStorage.getItem(TOKEN_KEY)}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: entry.textContent }),
@@ -379,7 +382,7 @@ function resetPlayBtn() {
 async function deleteEntry(id, rev) {
   if (!confirm('Delete this entry? This cannot be undone.')) return;
   try {
-    await apiFetch(`/entries/${id}?rev=${rev}`, { method: 'DELETE' });
+    await apiFetch(`/api/entries/${id}?rev=${rev}`, { method: 'DELETE' });
     entries = entries.filter(e => e._id !== id);
     renderEntries();
     renderCalendar();
