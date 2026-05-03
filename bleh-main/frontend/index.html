@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Smart AI Journal — An AI-powered journaling app with voice input, emotion analysis, and text-to-speech playback.">
+  <title>Smart AI Journal</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============ ANIMATED BACKGROUND ============ -->
+  <div class="bg-gradient" aria-hidden="true">
+    <div class="bg-orb bg-orb--1"></div>
+    <div class="bg-orb bg-orb--2"></div>
+    <div class="bg-orb bg-orb--3"></div>
+  </div>
+
+  <!-- ============ TOAST CONTAINER ============ -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ============ AUTH VIEW ============ -->
+  <section id="auth-view" class="auth-view">
+    <div class="auth-card glass-card">
+      <h1 class="auth-logo">✦ Smart AI Journal</h1>
+      <p class="auth-subtitle">Your thoughts, analyzed & understood</p>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab auth-tab--active" data-tab="login">Log In</button>
+        <button id="tab-signup" class="auth-tab" data-tab="signup">Sign Up</button>
+      </div>
+
+      <form id="auth-form" class="auth-form" autocomplete="off">
+        <div class="form-group">
+          <label for="auth-email" class="form-label">Email</label>
+          <input id="auth-email" type="email" class="form-input" placeholder="you@example.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="auth-password" class="form-label">Password</label>
+          <div class="password-wrapper">
+            <input id="auth-password" type="password" class="form-input" placeholder="Min 6 characters" required minlength="6">
+            <button type="button" id="toggle-password" class="password-toggle" aria-label="Toggle password visibility">
+              <span class="eye-icon">👁</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="auth-error" class="auth-error" role="alert"></div>
+
+        <button id="auth-submit" type="submit" class="btn btn--primary btn--full">
+          <span id="auth-submit-text">Log In</span>
+          <span id="auth-spinner" class="spinner hidden"></span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD VIEW ============ -->
+  <section id="dashboard-view" class="dashboard-view hidden">
+
+    <!-- Header -->
+    <header class="app-header">
+      <h1 class="app-logo">✦ Smart AI Journal</h1>
+      <div class="header-right">
+        <span id="user-email" class="user-email"></span>
+        <button id="logout-btn" class="btn btn--ghost btn--sm">Log Out</button>
+      </div>
+    </header>
+
+    <!-- Dashboard Grid -->
+    <div class="dashboard-grid">
+
+      <!-- Main Column -->
+      <main class="main-column">
+
+        <!-- New Entry Panel -->
+        <div class="entry-panel glass-card">
+          <h2 class="panel-title">New Entry</h2>
+          <div class="textarea-wrapper">
+            <textarea
+              id="entry-textarea"
+              class="entry-textarea"
+              placeholder="What's on your mind today…"
+              maxlength="5000"
+              rows="6"
+            ></textarea>
+            <button id="mic-btn" class="mic-btn" aria-label="Record voice entry" title="Click to start recording">
+              <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="8" y1="23" x2="16" y2="23"/>
+              </svg>
+              <div class="mic-pulse" aria-hidden="true"></div>
+            </button>
+          </div>
+          <div class="entry-meta-row">
+            <span id="char-count" class="char-count">0 / 5000</span>
+            <span id="recording-status" class="recording-status hidden">
+              <span class="rec-dot"></span> Recording…
+            </span>
+          </div>
+          <button id="save-btn" class="btn btn--primary btn--full" disabled>
+            <span id="save-btn-text">Analyze & Save</span>
+            <span id="save-spinner" class="spinner hidden"></span>
+          </button>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="dashboard-tabs">
+          <button class="dash-tab dash-tab--active" data-section="entries" id="tab-entries">Entries</button>
+          <button class="dash-tab" data-section="stats" id="tab-stats">Stats</button>
+        </div>
+
+        <!-- Entry List -->
+        <div id="entries-section" class="entries-section">
+          <div id="entries-list" class="entries-list">
+            <!-- Entry cards inserted here by JS -->
+          </div>
+          <div id="empty-state" class="empty-state hidden">
+            <div class="empty-icon">📝</div>
+            <p class="empty-text">No entries yet — start journaling to see your thoughts come to life.</p>
+          </div>
+          <div id="entries-loading" class="entries-loading hidden">
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+          </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div id="stats-section" class="stats-section hidden">
+          <div class="stats-card glass-card">
+            <h3 class="stats-title">Mood Trends — Last 30 Days</h3>
+            <div class="chart-wrapper">
+              <canvas id="mood-chart"></canvas>
+            </div>
+            <div id="stats-empty" class="stats-empty hidden">
+              <p>No entries yet — start journaling to see your mood trends.</p>
+            </div>
+          </div>
+        </div>
+
+      </main>
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+
+        <!-- Calendar -->
+        <div class="calendar-card glass-card">
+          <div class="calendar-header">
+            <button id="cal-prev" class="cal-nav" aria-label="Previous month">‹</button>
+            <h3 id="cal-title" class="cal-title">May 2026</h3>
+            <button id="cal-next" class="cal-nav" aria-label="Next month">›</button>
+          </div>
+          <div class="cal-weekdays">
+            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+          </div>
+          <div id="cal-days" class="cal-days">
+            <!-- Calendar days inserted by JS -->
+          </div>
+          <button id="cal-clear" class="btn btn--ghost btn--sm cal-clear hidden">Clear Filter</button>
+        </div>
+
+        <!-- Mood Summary -->
+        <div class="mood-summary glass-card">
+          <h3 class="mood-summary-title">Mood Overview</h3>
+          <div id="mood-summary-content" class="mood-summary-content">
+            <p class="mood-summary-empty">Journal entries will appear here</p>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+
+  </section>
+
+  <!-- Audio element for TTS playback -->
+  <audio id="tts-audio" class="hidden"></audio>
+
+  <script src="app.js"></script>
+</body>
+</html>
