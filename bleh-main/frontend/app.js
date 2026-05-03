@@ -1,7 +1,7 @@
 /* ===== Smart AI Journal — Frontend App ===== */
 
 // ⚠️ Update this to your Railway backend URL after deploying
-const API_URL = "https://YOUR-RAILWAY-BACKEND-URL.up.railway.app/api";
+const API_URL = "https://sjournal-production.up.railway.app/";
 const TOKEN_KEY = 'saj_token';
 const EMOTIONS = {
   joy: { emoji: '😊', color: '#F7B731' },
